@@ -1,4 +1,5 @@
 #+title: Scriverne una, e darla
+#+nav: Darne una
 #+subtitle: Dove sta, com'è fatta, e come la prende un altro
 
 * Dove sta

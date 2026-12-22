@@ -3,8 +3,8 @@
 
   inputs.taccuino.url = "path:..";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  # Ocra, the visual language of avit-io, for the colours of the site. As source, without
-  # evaluating its flake.
+  # Ocra, the visual language of avit-io, which writes the site. As source, without evaluating
+  # its flake.
   inputs.ocra = { url = "github:avit-io/ocra"; flake = false; };
 
   outputs = { self, nixpkgs, taccuino, ocra }:
@@ -18,19 +18,8 @@
         from.saluto = ./fonte/saluto;
       };
 
-      # The guide (guida/), a page a chapter, with Org's own HTML export, in the colours of Ocra.
-      site = pkgs: pkgs.runCommand "taccuino-site" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
-        export HOME=$TMPDIR
-        cp -r ${taccuino} src && chmod -R u+w src && cd src
-        emacs --batch -Q -l tools/sito.el -f taccuino-sito-build
-        emacs --batch -Q -L ${ocra}/lisp -l ocra -f ocra-batch css > _build/taccuino/ocra.css
-        # A page that another one links to is there.
-        cd _build/taccuino
-        for page in $(grep -ohE 'href="[^":#]+\.html' ./*.html | cut -d'"' -f2 | sort -u); do
-          [ -f "$page" ] || { echo "a link to $page, which is not there" >&2; exit 1; }
-        done
-        cp -r . $out
-      '';
+      # The guide (guida/), a page a chapter, as Ocra writes a folder of Org.
+      site = pkgs: import "${ocra}/nix/libro.nix" pkgs { name = "taccuino"; src = "${taccuino}/guida"; };
       fails = value: !(builtins.tryEval value).success;
     in
     {

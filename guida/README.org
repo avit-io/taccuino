@@ -1,5 +1,6 @@
 #+title: Taccuino
 #+subtitle: Le skill di un repository, le sue e quelle che prende da altri
+#+repository: https://github.com/avit-io/taccuino
 
 In una bottega il taccuino era il quaderno dei modelli: ci si ricopiavano i
 disegni degli altri, per averli sottomano al lavoro. Qui i disegni sono
@@ -39,6 +40,8 @@ packages.${system}.skills = skills.program;
 checks.${system}.skills = skills.check;
 #+end_src
 
+E poi, dove sta =flake.nix=:
+
 #+begin_example
 $ nix run .#skills
 own: none; external: law-first. Look at the diff, then git add.
@@ -60,8 +63,8 @@ la fonte di =law-first=.
 
 * Come leggerla
 
-#+begin_tavole
-#+attr_html: :class esterna
+#+begin_cards
+#+attr_html: :class card--apply
 #+begin_card
 *Prendere una skill*
 
@@ -71,7 +74,7 @@ vuol dire ogni rosso.
 [[file:01-prendere.org][Prenderne una]]
 #+end_card
 
-#+attr_html: :class propria
+#+attr_html: :class card--value
 #+begin_card
 *Scriverne una, e darla*
 
@@ -79,6 +82,6 @@ Dove sta, com'è fatta, come la prende un altro, e in quale repository va.
 
 [[file:02-dare.org][Darne una]]
 #+end_card
-#+end_tavole
+#+end_cards
 
 Perché è fatto così, con le leggi e i limiti, lo dice il [[https://github.com/avit-io/taccuino/blob/main/docs/design.org][disegno]].

@@ -1,4 +1,5 @@
 #+title: Prendere una skill
+#+nav: Prenderne una
 #+subtitle: Da dove, come si aggiorna, e che cosa vuol dire ogni rosso
 
 * La prima volta
@@ -93,7 +94,7 @@ Taccuino non li giudica: li leggi nel diff.
 Il controllo dice il nome della skill, e poi una di queste. Quando scrivi
 con =nix run .#skills=, dopo serve sempre =git add=.
 
-#+attr_html: :class table rossi
+#+attr_html: :class table table--wide table--error
 | Che cosa dice                                             | Che cosa è successo                          | Che cosa fai                                      |
 |-----------------------------------------------------------+----------------------------------------------+---------------------------------------------------|
 | =flake.nix takes it, and it is not here=                  | l'hai messa in =from=, e basta               | =nix run .#skills=                                |
