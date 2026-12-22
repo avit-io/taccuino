@@ -1,68 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" role="img" aria-label="Il flusso di una skill, dalla fonte al cantiere all'agente">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 186" width="500" role="img" aria-label="law-first è di Sinopia. nix run la copia in Ponteggio, accanto a ponteggio-step, e il controllo guarda se è ancora la stessa.">
   <style>
     .f-tavola { fill: var(--surface-raised, #f7eed6); }
-    .f-piombo { fill: var(--surface-lead, #d5dfe7); }
-    .f-cartella { fill: var(--surface-sunken, #e4d094); }
     .f-terra { fill: var(--ocra-terra, #8c6b27); }
     .f-esterna { fill: var(--syn-apply, #2b5582); }
     .f-propria { fill: var(--terraverde, #43603a); }
-    .f-su { fill: var(--surface, #efe0b4); }
-    .f-t { fill: var(--ink, #15130f); font: 700 20px var(--font-display, Georgia, serif); }
-    .f-s { fill: var(--ink-muted, #594c33); font: 500 15px var(--font-sans, sans-serif); }
-    .f-c { fill: var(--ink, #15130f); font: 400 14px var(--font-mono, monospace); }
-    .f-n { font: 600 14px var(--font-mono, monospace); }
-    .f-p { font: 500 13px var(--font-sans, sans-serif); }
-    .f-va { stroke: var(--syn-apply, #2b5582); fill: none; stroke-width: 2; }
-    .f-guarda { stroke: var(--cinabro, #9a3220); fill: none; stroke-width: 2; stroke-dasharray: 5 4; }
-    .f-legge { stroke: var(--ink, #15130f); fill: none; stroke-width: 2; }
-    .f-cin { fill: var(--cinabro, #9a3220); }
-    .f-blu { fill: var(--syn-apply, #2b5582); }
-    .f-nero { fill: var(--ink, #15130f); }
+    .f-cinabro { fill: var(--cinabro, #9a3220); }
+    .f-t { fill: var(--ink, #15130f); font: 700 17px var(--font-display, Georgia, serif); }
+    .f-s { fill: var(--ink-muted, #594c33); font: 500 12px var(--font-sans, sans-serif); }
+    .f-n { fill: var(--surface, #efe0b4); font: 600 12px var(--font-mono, monospace); }
+    .f-p { fill: var(--surface, #efe0b4); font: 500 12px var(--font-sans, sans-serif); }
+    .f-l { font: 500 12px var(--font-sans, sans-serif); text-anchor: middle; }
+    .f-va { stroke: var(--syn-apply, #2b5582); stroke-width: 1.5; }
+    .f-guarda { stroke: var(--cinabro, #9a3220); stroke-width: 1.5; stroke-dasharray: 4 3; }
   </style>
-  <rect class="f-tavola" x="0" y="0" width="216" height="372"/>
-  <rect class="f-terra" x="0" y="0" width="216" height="6"/>
-  <text class="f-t" x="20" y="42">Sinopia</text>
-  <text class="f-s" x="20" y="64">la fonte: scrive e offre</text>
-  <rect class="f-piombo" x="20" y="92" width="176" height="62"/>
-  <text class="f-c" x="32" y="118">flake.nix</text>
-  <text class="f-s" x="32" y="140">lib.skills.law-first</text>
-  <rect class="f-cartella" x="20" y="222" width="176" height="130"/>
-  <text class="f-c" x="32" y="246">.agents/skills/</text>
-  <rect class="f-propria" x="32" y="260" width="152" height="46"/>
-  <text class="f-n f-su" x="44" y="280">law-first</text>
-  <text class="f-p f-su" x="44" y="297">propria, qui</text>
+  <rect class="f-tavola" width="138" height="186"/><rect class="f-terra" width="138" height="4"/>
+  <text class="f-t" x="10" y="30">Sinopia</text><text class="f-s" x="10" y="48">la fonte</text>
+  <rect class="f-propria" x="10" y="66" width="118" height="48"/>
+  <text class="f-n" x="18" y="86">law-first</text><text class="f-p" x="18" y="103">propria</text>
 
-  <rect class="f-tavola" x="276" y="0" width="384" height="372"/>
-  <rect class="f-terra" x="276" y="0" width="384" height="6"/>
-  <text class="f-t" x="296" y="42">Ponteggio</text>
-  <text class="f-s" x="296" y="64">il cantiere: sceglie, e tiene la copia</text>
-  <rect class="f-piombo" x="296" y="92" width="166" height="62"/>
-  <text class="f-c" x="308" y="118">flake.nix</text>
-  <text class="f-s" x="308" y="140">quali skill</text>
-  <rect class="f-piombo" x="474" y="92" width="166" height="62"/>
-  <text class="f-c" x="486" y="118">flake.lock</text>
-  <text class="f-s" x="486" y="140">in che versione</text>
-  <rect class="f-cartella" x="296" y="222" width="344" height="130"/>
-  <text class="f-c" x="308" y="246">.agents/skills/</text>
-  <rect class="f-esterna" x="308" y="260" width="154" height="46"/>
-  <text class="f-n f-su" x="320" y="280">law-first</text>
-  <text class="f-p f-su" x="320" y="297">esterna, una copia</text>
-  <rect class="f-propria" x="474" y="260" width="154" height="46"/>
-  <text class="f-n f-su" x="486" y="280">ponteggio-step</text>
-  <text class="f-p f-su" x="486" y="297">propria</text>
-  <text class="f-s" x="308" y="334">tutte in git, una accanto all'altra</text>
+  <rect class="f-tavola" x="222" width="138" height="186"/><rect class="f-terra" x="222" width="138" height="4"/>
+  <text class="f-t" x="232" y="30">Ponteggio</text><text class="f-s" x="232" y="48">il cantiere</text>
+  <rect class="f-esterna" x="232" y="66" width="118" height="48"/>
+  <text class="f-n" x="240" y="86">law-first</text><text class="f-p" x="240" y="103">esterna</text>
+  <rect class="f-propria" x="232" y="122" width="118" height="48"/>
+  <text class="f-n" x="240" y="142">ponteggio-step</text><text class="f-p" x="240" y="159">propria</text>
 
-  <path class="f-va" d="M196 123H284"/><path class="f-blu" d="M294 123l-11 -6v12z"/>
-  <path class="f-va" d="M322 154V210"/><path class="f-blu" d="M322 221l-6 -11h12z"/>
-  <text class="f-c f-blu" x="334" y="193">nix run</text>
-  <path class="f-guarda" d="M500 222V166"/><path class="f-cin" d="M500 155l-6 11h12z"/>
-  <text class="f-c f-cin" x="512" y="185">flake check</text>
-  <text class="f-p f-cin" x="512" y="204">è ancora quella?</text>
-
-  <rect class="f-tavola" x="720" y="222" width="160" height="130"/>
-  <rect class="f-terra" x="720" y="222" width="160" height="6"/>
-  <text class="f-t" x="736" y="262">L'agente</text>
-  <text class="f-s" x="736" y="288">legge la cartella,</text>
-  <text class="f-s" x="736" y="308">e sceglie</text>
-  <path class="f-legge" d="M640 287H708"/><path class="f-nero" d="M719 287l-11 -6v12z"/>
+  <text class="f-l f-esterna" x="180" y="72">nix run</text>
+  <path class="f-va" d="M130 80H222"/><path class="f-esterna" d="M231 80l-9 -4.5v9z"/>
+  <path class="f-guarda" d="M230 100H138"/><path class="f-cinabro" d="M129 100l9 -4.5v9z"/>
+  <text class="f-l f-cinabro" x="180" y="117">è la stessa?</text>
 </svg>
