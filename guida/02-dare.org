@@ -1,0 +1,71 @@
+#+title: Scriverne una, e darla
+#+subtitle: Dove sta, com'è fatta, e come la prende un altro
+
+* Dove sta
+
+Nel repository di chi conosce il lavoro, in =.agents/skills/NOME=. Lì
+funziona già, per chi lavora in quel repository, prima di essere data a
+qualcuno.
+
+#+begin_example
+.agents/skills/law-first/
+  SKILL.md         quello che l'agente legge
+  scripts/         programmi da lanciare, se servono
+  references/      ciò che si legge solo quando serve
+#+end_example
+
+* Com'è fatta
+
+#+begin_example
+---
+name: law-first
+description: How to change code that has laws as tests… Use it to fix a bug…
+---
+
+# Law first
+
+A change goes in this order…
+#+end_example
+
+- =name= è il nome della cartella: lettere minuscole, numeri, trattini.
+- =description= dice che cosa fa *e quando usarla*. Finché non la sceglie,
+  l'agente vede solo il nome e questa riga: se non dice quando, non la
+  sceglie.
+- Il testo è per chi sa programmare e non conosce questo lavoro: l'ordine,
+  gli errori che si fanno, come si capisce che è finito. Ciò che un agente
+  sa già non serve scriverlo.
+- Corta. Quando è scelta, si legge tutta.
+
+Con Taccuino nel flake, =nix run .#skills= le mette il link per Claude Code,
+e il controllo dice se la testata è fatta bene. Senza, il link si fa a mano:
+
+#+begin_example
+ln -s ../../.agents/skills/law-first .claude/skills/law-first
+#+end_example
+
+* Darla
+
+Una riga nel flake, e nessun input nuovo:
+
+#+begin_src nix
+lib.skills.law-first = ./.agents/skills/law-first;
+#+end_src
+
+Chi la vuole la nomina: =from.law-first = sinopia.lib.skills.law-first=. Si
+sceglie skill per skill: quelle che servono solo a te non le offri.
+
+Si danno solo le proprie. Una presa da altri, chi la vuole la prende da chi
+la scrive: altrimenti arriverebbe da due strade, in due versioni.
+
+* In quale repository va
+
+Conta di che cosa parla. Due esempi veri:
+
+#+attr_html: :class table
+| Skill            | Di che cosa parla                            | Dove sta                  |
+|------------------+----------------------------------------------+---------------------------|
+| =law-first=      | l'ordine di una modifica in codice con leggi | Sinopia, che la offre     |
+| =ponteggio-step= | dove si scrive che cosa in Ponteggio         | Ponteggio, che la tiene   |
+
+La seconda nomina la prima. Così ognuna dice una cosa sola, e la regola
+generale sta scritta una volta.
