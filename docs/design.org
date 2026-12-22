@@ -1,0 +1,165 @@
+#+title: Taccuino: il disegno
+#+subtitle: Le skill di un repository, sue e di altri
+
+* L'idea
+
+Una skill è sapere scritto per un agente: istruzioni che seguirà. Chi la
+scrive e chi la usa spesso non sono lo stesso repository. Servono due cose
+che tirano da parti opposte: che si possa prendere da un altro, e che nel
+repository ci sia, si legga e si riveda come ogni file.
+
+Taccuino le tiene insieme così: *il flake dice che cosa, git tiene la
+copia, un controllo dice che sono la stessa cosa.* È ciò che un repository
+fa già con =flake.lock=, o con un file generato e committato.
+
+* Le parole
+
+| Termine    | Che cos'è                                                          | Nel codice |
+|------------+--------------------------------------------------------------------+------------|
+| *skill*    | una cartella con un =SKILL.md=, nel formato di agentskills.io      | =skill=    |
+| *propria*  | scritta in questo repository                                       | =own=      |
+| *esterna*  | di un altro repository, copiata qui                                | =external= |
+| *fonte*    | il repository che ha una skill, e la offre                         |            |
+| *cantiere* | il repository dove un agente lavora: ha skill proprie, e ne prende | =root=     |
+| *campo*    | una voce della testata di =SKILL.md=                               | =field=    |
+
+/Fonte/ e /cantiere/ sono ruoli, non tipi: Sinopia è un cantiere, ed è la
+fonte di =law-first=.
+
+* Il flusso
+
+#+begin_example
+ fonte                    cantiere                                          agente
+┌──────────────────┐     ┌─────────────────────────────────────────┐
+│ .agents/skills/  │     │ flake.nix    che cosa si prende         │
+│   law-first      │     │ flake.lock   quale versione             │
+│ flake:           │     │      │                                  │
+│  lib.skills ─────┼────▶│      ▼  nix run .#skills                │     ┌─────────┐
+└──────────────────┘     │ .agents/skills/  law-first  (copia)     │────▶│ legge,  │
+                         │                  la-mia     (propria)   │     │ sceglie │
+                         │      ▲                                  │     └─────────┘
+                         │      └─ nix flake check: è la stessa?   │
+                         └─────────────────────────────────────────┘
+#+end_example
+
+Da sinistra a destra, e mai indietro: un cantiere non cambia una skill
+esterna, la cambia nella sua fonte.
+
+* Chi fa che cosa
+
+| Chi           | Fa                                                         | Non sa                                |
+|---------------+------------------------------------------------------------+---------------------------------------|
+| *la skill*    | dice come si fa un lavoro                                  | chi la usa, e che cosa gli è permesso |
+| *la fonte*    | la scrive, la prova, la offre per nome                     | dove finisce                          |
+| *il cantiere* | sceglie: quali, di quale versione, con quali campi         | come sono copiate                     |
+| *Taccuino*    | guarda, copia, controlla                                   | di che cosa parlano, e quale agente   |
+| *git*         | tiene la copia, e mostra che cosa è cambiato               | da dove viene                         |
+| *l'agente*    | le trova nella cartella, e decide quando                   | che c'è un flake                      |
+| *Ponteggio*   | mostra chi lavora; e al suo harness dà la skill che scegli | che c'è un flake                      |
+
+L'interfaccia fra tutti è una sola: *la cartella =.agents/skills/NOME=*.
+Ognuno si cambia senza toccare gli altri: un altro modo di copiare, un
+altro agente, un cantiere senza Nix.
+
+* I valori
+
+#+begin_example
+Skill    = percorso | { src : percorso, fields : List campo }
+compose  : pkgs × { root, from : nome → Skill, links } → { program, check, external, taccuino }
+
+taccuino take  : nome × percorso × campi × cartella → effetto    ; guarda, poi copia
+taccuino write : external × links → effetto                      ; nel repository in cui sei
+taccuino check : root × external × links → List differenza       ; vuota, o rosso
+#+end_example
+
+Sul disco:
+
+| Che cosa                  | Di chi è                                                      |
+|---------------------------+---------------------------------------------------------------|
+| =.agents/skills/NOME=     | tua, se il nome non è in =external-skills=; se no è una copia |
+| =.agents/external-skills= | di Taccuino: i nomi delle esterne                             |
+| =.claude/skills/NOME=     | di Taccuino: un link a ogni skill                             |
+
+* Le leggi
+
+In =test/laws.sh=, ognuna col suo nome; =names= è in =test/flake.nix=.
+
+| Legge                            | Che cosa dice                                                                     |
+|----------------------------------+-----------------------------------------------------------------------------------|
+| =written-is-checked=             | ciò che =write= scrive, =check= lo accetta                                        |
+| =writing-again-changes-nothing=  | scrivere due volte è come una                                                     |
+| =own-is-never-touched=           | una skill propria non cambia, qualunque cosa si prenda o si tolga                 |
+| =not-taken-goes-away=            | ciò che non si prende più se ne va, col suo link                                  |
+| =same-name-is-refused=           | due skill con lo stesso nome sono un errore, e niente è scritto                   |
+| =every-change-is-seen=           | un file, un permesso di esecuzione, un link o un nome diverso: =check= è rosso    |
+| =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo dici tu |
+| =what-is-no-skill-is-not-taken=  | senza =SKILL.md=, testata, nome o descrizione, o con dei link: non si prende      |
+| =too-long-is-said-and-taken=     | la descrizione troppo lunga di un altro si dice, e si prende; la tua è un errore  |
+| =names=                          | il nome in =from= è quello di una skill, prima di costruire qualcosa              |
+
+* Le scelte
+
+** Si copia e si committa, non si linka allo store
+
+Un link nello store, fatto entrando nella shell, è più pulito a vedersi. Ma
+allora la skill non c'è per chi clona senza Nix, per una sessione nel
+cloud, in un worktree nuovo; e un lettore di Ponteggio la rifiuta, perché
+seguendo il link esce dal cantiere. Soprattutto: una skill è un'istruzione
+che un agente eseguirà, e un aggiornamento deve passare da un diff che
+qualcuno legge.
+
+Costa una copia in più in ogni repository, e un comando dopo =nix flake update=.
+
+** La shell non scrive niente
+
+Entrare in una cartella non cambia i suoi file. Scrive =nix run .#skills=,
+quando lo dici tu.
+
+** Un repository a sé, senza input
+
+Munchausen compone gli ambienti, e sembrava il posto. Ma ha fra i suoi
+input i motori, e i motori (Sinopia, Ponteggio) hanno skill: sarebbe un
+giro. Taccuino sta sotto tutti, non ha input, e nel lock pesa un nodo.
+
+** Una fonte offre solo le sue
+
+Un cantiere prende ogni skill da chi la scrive. Se le fonti ridessero
+quelle degli altri, la stessa skill arriverebbe da due strade in due
+versioni.
+
+** Lo stesso nome è un errore
+
+Altrove la skill del progetto copre quella di fuori. Qui si legge un nome
+solo, e deve voler dire una cosa sola: chi copre senza dirlo toglie
+un'istruzione che qualcuno credeva ci fosse.
+
+** I permessi non arrivano da fuori
+
+=allowed-tools= fa saltare delle domande che l'agente ti farebbe. È una
+scelta del cantiere, scritta nel suo flake:
+
+#+begin_src nix
+from.pdf = { src = "${altri}/skills/pdf"; fields = [ "allowed-tools" ]; };
+#+end_src
+
+** Perché non uno strumento che c'è
+
+- [[https://github.com/papercomputeco/flake-skills][flake-skills]]: scrive entrando nella shell, e di serie git non vede ciò che
+  scrive.
+- [[https://github.com/Kyure-A/agent-skills-nix][agent-skills-nix]]: fa molto di più (registri, trasformazioni, Home Manager).
+  È la scelta giusta per le skill /tue/, quelle in =~/=, che Taccuino non
+  tocca.
+
+Nei loro documenti non si è trovato un controllo che dica se la copia
+committata è ancora quella del lock, che qui è il punto. Se arriva, conviene
+guardare di nuovo.
+
+* I limiti
+
+- *Che cosa dice una skill lo giudichi tu.* Taccuino guarda la testata, non
+  il testo né gli script. Il diff è la difesa.
+- *Il flake vede ciò che git vede*: dopo =nix run .#skills= serve =git add=.
+- *Le skill personali*, in =~/.agents/skills=, non sono di nessun cantiere.
+- *Dopo =nix flake update= il controllo è rosso* finché non si lancia
+  =nix run .#skills=. È voluto.
+- *Quanto è lunga una skill* non si controlla: dipende da chi la legge.
