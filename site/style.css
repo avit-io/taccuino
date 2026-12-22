@@ -1,0 +1,81 @@
+/* Taccuino's site in Ocra: every colour and typeface is a token of ocra.css, which comes first, and
+   so are the cards, the outcomes and the tables. Here we say where things go, and what a colour
+   means: blue is a skill of others, green is one of ours, cinabro is the check that is red. */
+body { overflow-x: clip; }
+#content { max-width: var(--measure); margin: 0 auto; padding: 0 var(--space-4) var(--space-16); }
+
+/* On top, ink: the way to the pages, then the title. Under it the pigments of the workshop. */
+#preamble { background: var(--nero); }
+#preamble nav {
+  max-width: var(--measure); margin: 0 auto; padding: var(--space-4) var(--space-4) 0;
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6);
+}
+#preamble a { font: var(--type-label); color: var(--ocra); text-decoration: none; border-bottom: var(--border-2) solid transparent; }
+#preamble a:hover, #preamble a[aria-current="page"] { color: var(--ocra-pastello); border-bottom-color: var(--ocra); }
+#preamble a:focus-visible { outline-color: var(--ocra); }
+#content > header {
+  background: var(--nero); position: relative;
+  margin: 0 calc(50% - 50vw) var(--space-10); padding: var(--space-10) calc(50vw - 50%) var(--space-12);
+}
+#content > header::after {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--space-2);
+  background: linear-gradient(90deg, var(--ocra) 0 40%, var(--cinabro) 0 60%, var(--syn-apply) 0 80%, var(--terraverde) 0);
+}
+h1.title { font: var(--type-display); color: var(--ocra); margin: 0; }
+.subtitle { font: var(--type-subtitle); font-weight: 400; font-style: italic; color: var(--ocra-pastello); margin: var(--space-2) 0 0; }
+
+h2 { font: var(--type-headline); margin: var(--space-12) 0 var(--space-4); padding-left: var(--space-3); border-left: var(--space-1) solid var(--ocra-terra); }
+li { margin: var(--space-2) 0; }
+li::marker { color: var(--cinabro); }
+
+/* What is in a chapter. */
+#table-of-contents { background: var(--surface-lead); padding: var(--space-4) var(--space-6); }
+#table-of-contents h2 { display: none; }
+#table-of-contents ul { margin: 0; padding: 0; list-style: none; columns: 2 14em; }
+#table-of-contents li { margin: 0; }
+#table-of-contents a { font: var(--type-label); }
+
+/* The drawing, wider than the text; on a small screen it is moved, not shrunk. */
+figure { overflow-x: auto; margin: var(--space-6) 0; }
+figure p { margin: 0; }
+figure svg { display: block; width: 100%; min-width: 46rem; }
+@media (min-width: 1000px) { figure { margin-inline: calc((var(--measure) - 58rem) / 2); } }
+
+/* Code, and what a command said. */
+pre { font: var(--type-code); background: var(--surface-sunken); padding: var(--space-4) var(--space-6); margin: var(--space-4) 0; overflow-x: auto; }
+pre.src { border-left: var(--space-1) solid var(--syn-apply); }
+pre.example { white-space: pre-wrap; background: var(--surface-raised); border-left: var(--space-1) solid var(--ink-muted); }
+
+/* A table: the words on the left. One that is wide is moved in its own room. */
+table { border-collapse: collapse; background: var(--surface-raised); margin: var(--space-4) 0; }
+td, th { padding: var(--space-2) var(--space-3); vertical-align: top; text-align: left; border-bottom: var(--border-1) solid var(--line); }
+td b { font-family: var(--font-display); }
+table.rossi { display: block; overflow-x: auto; }
+table.rossi td:first-child { border-left: var(--space-1) solid var(--cinabro); }
+table.rossi td:first-child code { white-space: normal; color: var(--cinabro); background: none; padding: 0; }
+@media (min-width: 1000px) { table.rossi { margin-inline: calc((var(--measure) - 54rem) / 2); } }
+
+.outcome p { margin: 0; }
+.outcome p > b:first-child { font-family: var(--font-sans); color: var(--syn-special); }
+
+/* The two ways on, at the end of the index. */
+.tavole { display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: var(--space-4); margin: var(--space-6) 0; }
+.card { border-top: var(--space-2) solid var(--ink); max-width: none; gap: var(--space-3); }
+.card.esterna { border-top-color: var(--syn-apply); }
+.card.propria { border-top-color: var(--terraverde); }
+.card p { margin: 0; }
+.card p:first-child { font: var(--type-title); }
+.card p:last-child { margin-top: auto; }
+.card a {
+  display: inline-block; font: var(--type-label); text-decoration: none; padding: var(--space-2) var(--space-4);
+  background: var(--primary); color: var(--on-primary); border-radius: var(--radius-paren);
+}
+.card a:hover { background: var(--focus); }
+
+/* On a phone each red is a block: what it says, what happened, what to do. */
+@media (max-width: 600px) {
+  table.rossi, table.rossi tbody, table.rossi tr, table.rossi td { display: block; }
+  table.rossi thead { display: none; }
+  table.rossi tr { border-left: var(--space-1) solid var(--cinabro); background: var(--surface-raised); margin-bottom: var(--space-4); padding: var(--space-2) 0; }
+  table.rossi td, table.rossi td:first-child { border: 0; padding: var(--space-1) var(--space-3); }
+}

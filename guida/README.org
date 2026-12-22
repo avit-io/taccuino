@@ -1,0 +1,84 @@
+#+title: Taccuino
+#+subtitle: Le skill di un repository, le sue e quelle che prende da altri
+
+In una bottega il taccuino era il quaderno dei modelli: ci si ricopiavano i
+disegni degli altri, per averli sottomano al lavoro. Qui i disegni sono
+/skill/: cartelle con un =SKILL.md=, che dicono a un agente come si fa un
+lavoro. Il formato è quello di [[https://agentskills.io][agentskills.io]], e lo leggono molti agenti, fra
+cui Claude Code e Qwen Code.
+
+Una skill la scrive chi conosce il lavoro, e serve a chi il lavoro lo fa:
+spesso sono due repository diversi. Taccuino ne porta una dall'uno
+all'altro, e poi ti sa dire se è ancora quella.
+
+* L'idea
+
+#+attr_html: :alt Sinopia offre law-first dal suo flake. Ponteggio la prende col suo, nix run la copia in .agents/skills accanto a ponteggio-step, che è sua, e nix flake check guarda che la copia sia ancora quella. L'agente legge la cartella.
+[[file:flusso.svg]]
+
+Tre cose, e ognuna ha un padrone:
+
+- *il flake dice che cosa*: quali skill si prendono, e in che versione;
+- *git tiene la copia*: la skill è lì, si legge e si rivede come ogni file;
+- *un controllo dice che sono la stessa cosa*, o è rosso.
+
+È vendoring, ma sorvegliato. Di solito una copia la si ritocca, e dopo sei
+mesi non si sa più da dove viene. Qui ritoccarla si vede subito.
+
+* In un minuto
+
+#+begin_src nix
+inputs.taccuino.url = "github:avit-io/taccuino";
+
+# in outputs:
+skills = taccuino.lib.compose pkgs {
+  root = ./.;
+  from.law-first = sinopia.lib.skills.law-first;
+};
+packages.${system}.skills = skills.program;
+checks.${system}.skills = skills.check;
+#+end_src
+
+#+begin_example
+$ nix run .#skills
+own: none; external: law-first. Look at the diff, then git add.
+#+end_example
+
+Da qui in poi chi apre un agente in quella cartella trova la skill. Non gli
+serve Nix, e non gli serve Taccuino: è una cartella.
+
+* Le parole
+
+| *skill*    | una cartella con un =SKILL.md=                                     |
+| *propria*  | scritta in questo repository                                       |
+| *esterna*  | di un altro repository, copiata qui                                |
+| *fonte*    | il repository che ha una skill, e la offre                         |
+| *cantiere* | il repository dove un agente lavora: ne ha di proprie, e ne prende |
+
+Lo stesso repository può essere tutti e due: [[https://github.com/avit-io/sinopia][Sinopia]] è un cantiere, ed è
+la fonte di =law-first=.
+
+* Come leggerla
+
+#+begin_tavole
+#+attr_html: :class esterna
+#+begin_card
+*Prendere una skill*
+
+Da un flake o da un repository qualunque, aggiornarla, toglierla, e che cosa
+vuol dire ogni rosso.
+
+[[file:01-prendere.org][Prenderne una]]
+#+end_card
+
+#+attr_html: :class propria
+#+begin_card
+*Scriverne una, e darla*
+
+Dove sta, com'è fatta, come la prende un altro, e in quale repository va.
+
+[[file:02-dare.org][Darne una]]
+#+end_card
+#+end_tavole
+
+Perché è fatto così, con le leggi e i limiti, lo dice il [[https://github.com/avit-io/taccuino/blob/main/docs/design.org][disegno]].

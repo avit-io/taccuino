@@ -19,7 +19,8 @@
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
-        "taccuino": "taccuino"
+        "taccuino": "taccuino",
+        "ocra": "ocra"
       }
     },
     "taccuino": {
@@ -32,6 +33,22 @@
         "type": "path"
       },
       "parent": []
+    },
+    "ocra": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797878590,
+        "narHash": "sha256-ORLtDpTbbQET6FSJ85OulHnOL41SBkSr3hVbfefUrw4=",
+        "owner": "avit-io",
+        "repo": "ocra",
+        "rev": "10686bec926d689ac81ad7d5eb02099f9899aa37",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "ocra",
+        "type": "github"
+      }
     }
   },
   "root": "root",

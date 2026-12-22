@@ -6,6 +6,8 @@ Il taccuino era il quaderno di modelli di una bottega: ci si ricopiavano i diseg
 averli sottomano. Qui è lo stesso: una skill di un altro si copia, si sa da dove viene, e un
 controllo dice se la copia è ancora quella.
 
+**La guida:** <https://avit-io.github.io/taccuino/> (in `guida/`, `nix build ./test#site`).
+
 Una [skill](https://agentskills.io) è una cartella con un `SKILL.md`: dice a un agente come si fa un
 lavoro. Dentro il repository è una cartella come le altre: per usarla non serve né Nix né Taccuino.
 
