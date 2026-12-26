@@ -6,8 +6,8 @@
 #   taccuino check ROOT EXTERNAL [LINKS…]  that ROOT has them as they are, and its own hold
 #
 # EXTERNAL has a folder for each skill. FIELDS is a JSON list of the fields a skill may have
-# beside the plain ones, or null: any. LINKS are other folders where skills are looked for, each
-# with a link to every skill.
+# beside the plain ones. LINKS are other folders where skills are looked for, each with a link to
+# every skill.
 #
 # The list, .agents/external-skills, has a line for each external skill: its name, and the seal of
 # the copy that was written. By the seal a copy that was changed here is told from one that
@@ -83,8 +83,9 @@ target() {
 }
 
 # What does not hold of the skill $2 in the folder $1, a line each: the specification of Agent
-# Skills, and no field that $3 does not let. A description that is too long is a problem of who
-# wrote it: of ours it is said here, and of the others by `take', which goes on.
+# Skills, and no field that $3 does not let; $3 is null for one of ours, that has what it wants.
+# A description that is too long is a problem of who wrote it: of ours it is said here, and of
+# the others by `take', which goes on.
 problems() {
   local file=$1/SKILL.md front
   named "$2" || echo "$2: a skill is named with small letters, numbers and single hyphens, 64 at most"
@@ -118,6 +119,7 @@ problems() {
 
 take() {
   local name=$1 src=$2 fields=$3 out=$4 wrong
+  jq -e 'type == "array"' <<<"$fields" >/dev/null || die "$name: fields is a list, of the fields you let it have"
   wrong=$(problems "$src" "$name" "$fields")
   [ -z "$wrong" ] || die "$wrong"
   # A link of someone else can go anywhere.

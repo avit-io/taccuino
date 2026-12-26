@@ -223,6 +223,11 @@ external-gives-itself-no-leave() {
   says "allowed-tools"
   [ ! -e "$work/out/sly" ]
   "$taccuino" take sly "$work/src/sly" '["allowed-tools"]' "$work/out"
+  # Nor is there a way to let them all, without naming them.
+  rm -r "$work/out/sly"
+  no "$taccuino" take sly "$work/src/sly" null "$work/out"
+  says "fields is a list"
+  [ ! -e "$work/out/sly" ]
 }
 
 too-long-is-said-and-taken() {

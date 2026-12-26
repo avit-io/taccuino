@@ -100,10 +100,10 @@ In =test/laws.sh=, ognuna col suo nome; =names= è in =test/flake.nix=.
 | =list-of-before-gets-its-seals=  | una lista di soli nomi, di prima: le copie si prendono in carico, se sono quelle  |
 | =what-git-does-not-keep-does-not-count= | una cartella vuota non è una differenza                                    |
 | =own-is-named-as-a-skill=        | anche una skill propria ha un nome da skill, o =check= è rosso                    |
-| =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo dici tu |
+| =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo nomini tu: non c'è «tutti» |
 | =what-is-no-skill-is-not-taken=  | senza =SKILL.md=, testata, nome o descrizione, o con dei link: non si prende      |
 | =too-long-is-said-and-taken=     | la descrizione troppo lunga di un altro si dice, e si prende; la tua è un errore  |
-| =names=                          | il nome in =from= è quello di una skill, prima di costruire qualcosa              |
+| =names=, =fields=                | il nome in =from= è quello di una skill, e =fields= una lista: prima di costruire |
 
 * Le scelte
 
