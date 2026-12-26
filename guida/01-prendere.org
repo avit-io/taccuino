@@ -120,5 +120,6 @@ con =nix run .#skills=, dopo serve sempre =git add=.
 | =a link to a skill that is not there=                     | hai tolto una skill tua, e resta il link     | =nix run .#skills=                                |
 | =it is yours, and flake.nix takes another of that name=   | due skill con lo stesso nome                 | ne rinomini una: nessuna copre l'altra            |
 | =its name is …: it is that of its folder=                 | la testata e la cartella dicono due nomi     | li fai uguali                                     |
+| =a skill is named with small letters, numbers and single hyphens= | la cartella di una tua ha un nome che non va | la rinomini, e con lei =name=              |
 | =no SKILL.md=, =does not begin with a frontmatter=, =is no YAML= | una tua non ha la testata, o non si legge | la scrivi: =name= e =description=, fra due righe =---= |
 | =it has no description=, =its description is of N characters= | manca, o passa i 1024 caratteri        | dici che cosa fa e quando usarla, in meno         |

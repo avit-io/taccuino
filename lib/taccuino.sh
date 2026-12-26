@@ -87,6 +87,7 @@ target() {
 # wrote it: of ours it is said here, and of the others by `take', which goes on.
 problems() {
   local file=$1/SKILL.md front
+  named "$2" || echo "$2: a skill is named with small letters, numbers and single hyphens, 64 at most"
   if [ ! -f "$file" ]; then
     echo "$2: no SKILL.md"
   elif ! front=$(awk 'NR == 1 { if ($0 != "---") exit 1; next }

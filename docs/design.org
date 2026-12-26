@@ -99,6 +99,7 @@ In =test/laws.sh=, ognuna col suo nome; =names= è in =test/flake.nix=.
 | =red-says-why=                   | «il lock dice un'altra» e «è cambiata qui» sono due rossi, e il secondo nomina i file |
 | =list-of-before-gets-its-seals=  | una lista di soli nomi, di prima: le copie si prendono in carico, se sono quelle  |
 | =what-git-does-not-keep-does-not-count= | una cartella vuota non è una differenza                                    |
+| =own-is-named-as-a-skill=        | anche una skill propria ha un nome da skill, o =check= è rosso                    |
 | =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo dici tu |
 | =what-is-no-skill-is-not-taken=  | senza =SKILL.md=, testata, nome o descrizione, o con dei link: non si prende      |
 | =too-long-is-said-and-taken=     | la descrizione troppo lunga di un altro si dice, e si prende; la tua è un errore  |

@@ -9,7 +9,7 @@ set -euo pipefail
 
 laws=(written-is-checked writing-again-changes-nothing own-is-never-touched not-taken-goes-away
   same-name-is-refused every-change-is-seen changed-copy-is-not-written-over red-says-why
-  list-of-before-gets-its-seals what-git-does-not-keep-does-not-count
+  list-of-before-gets-its-seals what-git-does-not-keep-does-not-count own-is-named-as-a-skill
   external-gives-itself-no-leave what-is-no-skill-is-not-taken too-long-is-said-and-taken)
 
 taccuino=$1
@@ -200,6 +200,18 @@ what-git-does-not-keep-does-not-count() {
   check "$work/repo" "$work/ext"
   rmdir "$work/repo/.agents/skills/one/assets"
   check "$work/repo" "$work/ext"
+}
+
+own-is-named-as-a-skill() {
+  local name
+  for name in My_Skill two--hyphens -first last- "$(printf 'a%.0s' {1..65})"; do
+    begin
+    skill "$work/repo/.agents/skills" "$name"
+    write "$work/repo" "$work/ext"
+    echo "name: ${name:0:20}"
+    no check "$work/repo" "$work/ext"
+    says "small letters, numbers and single hyphens, 64 at most"
+  done
 }
 
 external-gives-itself-no-leave() {
