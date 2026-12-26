@@ -8,6 +8,10 @@
 # EXTERNAL has a folder for each skill. FIELDS is a JSON list of the fields a skill may have
 # beside the plain ones, or null: any. LINKS are other folders where skills are looked for, each
 # with a link to every skill.
+#
+# The list, .agents/external-skills, has a line for each external skill: its name, and the seal of
+# the copy that was written. By the seal a copy that was changed here is told from one that
+# flake.lock has moved on from, and nothing is removed that is not that copy.
 
 shopt -s nullglob
 
@@ -25,9 +29,44 @@ names() {
   for at in "$1"/*/; do basename "$at"; done
 }
 
+# Whether $1 is the name of a skill.
+named() {
+  [[ $1 =~ ^[a-z0-9]+(-[a-z0-9]+)*$ && ${#1} -le 64 ]]
+}
+
+# The lines of the list.
+lines() {
+  [ ! -f "$list" ] || grep -v '^#' "$list" || true
+}
+
 # The skills this repository wrote down as external, a line each.
 listed() {
-  [ ! -f "$list" ] || grep -v '^#' "$list" || true
+  lines | cut -d' ' -f1
+}
+
+# The seal the list has of the skill $1, or nothing.
+sealed() {
+  lines | grep "^$1 " | cut -d' ' -f2- || true
+}
+
+# What git keeps of the folder $1, a line each: its files with what they hold, those that can be
+# run, its links. Not its folders: an empty one is not kept.
+kept() {
+  [ -d "$1" ] || return 0
+  (cd "$1" &&
+    find . -type f -exec sha256sum {} + &&
+    find . -type f -perm -u+x -printf 'x  %p\n' &&
+    find . -type l -printf '%l  %p\n') | LC_ALL=C sort
+}
+
+# The seal of the folder $1: one line that says all that is kept of it. Of no folder, nothing.
+seal() {
+  [ ! -d "$1" ] || kept "$1" | sha256sum | cut -d' ' -f1
+}
+
+# The files that are not the same in the folders $1 and $2, on a line.
+changed() {
+  LC_ALL=C comm -3 <(kept "$1") <(kept "$2") | awk '{ sub(/^\t?[^ ]*  \.\//, ""); print }' | LC_ALL=C sort -u | paste -sd' '
 }
 
 # Whether $1 is one of the others.
@@ -76,12 +115,6 @@ problems() {
   fi
 }
 
-# Whether the folders $1 and $2 have the same files, and the same ones can be run.
-same() {
-  diff -r --no-dereference -q "$1" "$2" >/dev/null &&
-    [ "$(cd "$1" && find . -type f -perm -u+x | sort)" = "$(cd "$2" && find . -type f -perm -u+x | sort)" ]
-}
-
 take() {
   local name=$1 src=$2 fields=$3 out=$4 wrong
   wrong=$(problems "$src" "$name" "$fields")
@@ -97,7 +130,7 @@ take() {
 }
 
 write() {
-  local external=$1 name dir at
+  local external=$1 name dir at is
   local -a new old own all
   shift
   [ -f flake.nix ] || die "there is no flake.nix here: run it where it is"
@@ -108,7 +141,12 @@ write() {
 
   # First it is looked at, then written: what is refused leaves everything as it was.
   for name in "${old[@]}"; do
-    [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "$list: $name is no name of a skill"
+    named "$name" || die "$list: $name is no name of a skill"
+    # What is removed is the copy that was written, or the one that is written now: nothing else.
+    is=$(seal "$skills/$name")
+    [ -z "$is" ] || [ "$is" = "$(sealed "$name")" ] || [ "$is" = "$(seal "$external/$name")" ] ||
+      die "$skills/$name is not the copy that was written here: $list says another." \
+        "If what changed is not to keep, remove the folder; if it is yours, take its line off $list."
   done
   for name in "${new[@]}"; do
     ! among "$name" "${own[@]}" ||
@@ -133,7 +171,7 @@ write() {
   done
   if [ ${#new[@]} -gt 0 ]; then
     { echo "# Written by nix run .#skills, from flake.nix and flake.lock: do not edit."
-      printf '%s\n' "${new[@]}"; } >"$list"
+      for name in "${new[@]}"; do echo "$name $(seal "$skills/$name")"; done; } >"$list"
   else
     rm -f "$list"
   fi
@@ -154,7 +192,7 @@ write() {
 
 # What does not hold in the repository one is in, a line each.
 differences() {
-  local external=$1 name dir at
+  local external=$1 name dir at is was now files
   local -a new old own all
   shift
   mapfile -t new < <(names "$external")
@@ -167,8 +205,17 @@ differences() {
   done
   for name in "${new[@]}"; do
     if among "$name" "${old[@]}"; then
-      [ -d "$skills/$name" ] && same "$external/$name" "$skills/$name" ||
-        echo "$name: it is not the one flake.lock says"
+      is=$(seal "$skills/$name") was=$(sealed "$name") now=$(seal "$external/$name")
+      if [ -z "$was" ]; then
+        echo "$name: $list has no seal of it"
+      elif [ "$is" != "$was" ]; then
+        # Against the one of flake.lock, if that is the one that was written.
+        files=
+        [ "$was" != "$now" ] || files=$(changed "$external/$name" "$skills/$name")
+        echo "$name: it is not the copy that was written here${files:+: $files}"
+      elif [ "$was" != "$now" ]; then
+        echo "$name: flake.lock says another one"
+      fi
     elif ! among "$name" "${own[@]}"; then
       echo "$name: flake.nix takes it, and it is not here"
     fi

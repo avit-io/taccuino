@@ -23,7 +23,7 @@ let
 
   taccuino = pkgs.writeShellApplication {
     name = "taccuino";
-    runtimeInputs = [ pkgs.coreutils pkgs.diffutils pkgs.findutils pkgs.gawk pkgs.gnugrep pkgs.jq pkgs.yq ];
+    runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.gawk pkgs.gnugrep pkgs.jq pkgs.yq ];
     text = builtins.readFile ./taccuino.sh;
   };
 

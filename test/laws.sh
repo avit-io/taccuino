@@ -8,8 +8,9 @@
 set -euo pipefail
 
 laws=(written-is-checked writing-again-changes-nothing own-is-never-touched not-taken-goes-away
-  same-name-is-refused every-change-is-seen external-gives-itself-no-leave
-  what-is-no-skill-is-not-taken too-long-is-said-and-taken)
+  same-name-is-refused every-change-is-seen changed-copy-is-not-written-over red-says-why
+  list-of-before-gets-its-seals what-git-does-not-keep-does-not-count
+  external-gives-itself-no-leave what-is-no-skill-is-not-taken too-long-is-said-and-taken)
 
 taccuino=$1
 if [ $# -eq 1 ]; then
@@ -79,6 +80,17 @@ own-is-never-touched() {
   write "$work/repo" "$work/none"
   picture "$work/repo/.agents/skills/mine" | cmp - "$work/a"
   rmdir "$work/none"
+  # Nor when the list names it, by a line that was not written here.
+  local line
+  for line in mine "mine $(printf '0%.0s' {1..64})"; do
+    begin
+    write "$work/repo" "$work/ext"
+    echo "$line" >>"$work/repo/.agents/external-skills"
+    picture "$work/repo" >"$work/a"
+    no write "$work/repo" "$work/ext"
+    says ".agents/skills/mine is not the copy that was written here"
+    picture "$work/repo" | cmp - "$work/a"
+  done
 }
 
 not-taken-goes-away() {
@@ -119,6 +131,7 @@ every-change-is-seen() {
     'rm .agents/skills/one/scripts/do' 'chmod -x .agents/skills/one/scripts/do' \
     'rm .claude/skills/one' 'rm .claude/skills/mine' 'rm -r .agents/skills/one' \
     'rm .agents/external-skills' 'echo three >>.agents/external-skills' \
+    'ln -s /etc/passwd .agents/skills/one/data' 'sed -i /^one\ /s/.\$/-/ .agents/external-skills' \
     'rm -r .agents/skills/mine' 'sed -i s/^name:.*/name:\ other/ .agents/skills/mine/SKILL.md' \
     "sed -i s/^description:.*/description:\ $long/ .agents/skills/mine/SKILL.md"; do
     begin
@@ -128,6 +141,65 @@ every-change-is-seen() {
     echo "change: ${change:0:90}"
     no check "$work/repo" "$work/ext"
   done
+}
+
+# A copy with something of yours in it is not lost: neither when it is taken again, nor when it
+# is no longer taken. Without the folder there is nothing to lose.
+changed-copy-is-not-written-over() {
+  local taken
+  for taken in still no-more; do
+    begin
+    write "$work/repo" "$work/ext"
+    echo "a note of mine" >>"$work/repo/.agents/skills/two/SKILL.md"
+    [ $taken = still ] || rm -r "$work/ext/two"
+    picture "$work/repo" >"$work/a"
+    no write "$work/repo" "$work/ext"
+    says ".agents/skills/two is not the copy that was written here"
+    picture "$work/repo" | cmp - "$work/a"
+    rm -r "$work/repo/.agents/skills/two"
+    write "$work/repo" "$work/ext"
+    check "$work/repo" "$work/ext"
+  done
+}
+
+# The two reds of a copy are told apart, and the one of here names its files.
+red-says-why() {
+  begin
+  write "$work/repo" "$work/ext"
+  echo "of its source" >>"$work/ext/one/SKILL.md"
+  no check "$work/repo" "$work/ext"
+  says "one: flake.lock says another one"
+  no says "written here"
+  write "$work/repo" "$work/ext"
+  check "$work/repo" "$work/ext"
+  echo "of mine" >>"$work/repo/.agents/skills/one/SKILL.md"
+  rm "$work/repo/.agents/skills/two/scripts/do"
+  no check "$work/repo" "$work/ext"
+  says "one: it is not the copy that was written here: SKILL.md"
+  says "two: it is not the copy that was written here: scripts/do"
+  no says "flake.lock says another one"
+}
+
+# A list of before has names and no seals: its copies are taken over, if they are those.
+list-of-before-gets-its-seals() {
+  begin
+  write "$work/repo" "$work/ext"
+  printf 'one\ntwo\n' >"$work/repo/.agents/external-skills"
+  no check "$work/repo" "$work/ext"
+  says "one: .agents/external-skills has no seal of it"
+  write "$work/repo" "$work/ext"
+  check "$work/repo" "$work/ext"
+  grep -qE '^one [0-9a-f]{64}$' "$work/repo/.agents/external-skills"
+}
+
+# An empty folder is not in git: who clones does not have it, and the copy is the same.
+what-git-does-not-keep-does-not-count() {
+  begin
+  mkdir "$work/ext/one/assets"
+  write "$work/repo" "$work/ext"
+  check "$work/repo" "$work/ext"
+  rmdir "$work/repo/.agents/skills/one/assets"
+  check "$work/repo" "$work/ext"
 }
 
 external-gives-itself-no-leave() {
