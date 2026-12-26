@@ -31,7 +31,7 @@ Nel flake del cantiere, tre cose: gli input, quali skill, e le due uscite.
 Poi =nix run .#skills=, dove sta =flake.nix=. Scrive tre cose:
 
 | =.agents/skills/law-first= | la copia                                          |
-| =.agents/external-skills=  | i nomi di quelle esterne: tutte le altre sono tue |
+| =.agents/external-skills=  | i nomi di quelle esterne, ognuno col sigillo della copia: tutte le altre sono tue |
 | =.claude/skills/law-first= | un link alla copia, perché Claude Code guarda lì  |
 
 Leggi il diff, =git add=, commit.
@@ -66,6 +66,20 @@ Il diff è il punto. Una skill è un'istruzione che un agente seguirà:
 prima di prenderla nuova, si legge. Finché non lo chiedi tu non cambia
 niente, anche se la fonte è andata avanti.
 
+* Se ritocchi una copia
+
+Il sigillo è una riga che dice tutto ciò che la copia contiene. Se cambi un
+file della copia, il sigillo non torna più: il controllo è rosso, e ti dice
+quale file. =nix run .#skills= allora si ferma, e non ti toglie niente:
+
+#+begin_example
+taccuino: .agents/skills/law-first is not the copy that was written here: .agents/external-skills says another.
+taccuino: If what changed is not to keep, remove the folder; if it is yours, take its line off .agents/external-skills.
+#+end_example
+
+La modifica va nella fonte. Qui la copia si rimette com'era con
+=git checkout=, o si toglie la cartella e si rilancia.
+
 * Toglierla
 
 Si toglie la riga da =from=, e =nix run .#skills= toglie la copia e il
@@ -98,8 +112,14 @@ con =nix run .#skills=, dopo serve sempre =git add=.
 | Che cosa dice                                             | Che cosa è successo                          | Che cosa fai                                      |
 |-----------------------------------------------------------+----------------------------------------------+---------------------------------------------------|
 | =flake.nix takes it, and it is not here=                  | l'hai messa in =from=, e basta               | =nix run .#skills=                                |
-| =it is not the one flake.lock says=                       | hai aggiornato il lock, o ritoccato la copia | =nix run .#skills=; la modifica va nella fonte    |
+| =flake.lock says another one=                             | hai aggiornato il lock                       | =nix run .#skills=, e leggi il diff               |
+| =it is not the copy that was written here: FILE…=         | la copia è stata ritoccata, o a git manca un file | =git checkout= della cartella; se il file è escluso da =.gitignore=, =git add -f= |
+| =.agents/external-skills has no seal of it=               | la lista è di prima dei sigilli              | =nix run .#skills=                                |
 | =it is here as external, and flake.nix does not take it=  | hai tolto la riga da =from=                  | =nix run .#skills=                                |
 | =no link to the skill=                                    | ne hai scritta una tua, e manca il link      | =nix run .#skills=                                |
+| =a link to a skill that is not there=                     | hai tolto una skill tua, e resta il link     | =nix run .#skills=                                |
 | =it is yours, and flake.nix takes another of that name=   | due skill con lo stesso nome                 | ne rinomini una: nessuna copre l'altra            |
 | =its name is …: it is that of its folder=                 | la testata e la cartella dicono due nomi     | li fai uguali                                     |
+| =a skill is named with small letters, numbers and single hyphens= | la cartella di una tua ha un nome che non va | la rinomini, e con lei =name=              |
+| =no SKILL.md=, =does not begin with a frontmatter=, =is no YAML= | una tua non ha la testata, o non si legge | la scrivi: =name= e =description=, fra due righe =---= |
+| =it has no description=, =its description is of N characters= | manca, o passa i 1024 caratteri        | dici che cosa fa e quando usarla, in meno         |

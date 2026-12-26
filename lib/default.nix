@@ -26,7 +26,7 @@ let
 
   taccuino = pkgs.writeShellApplication {
     name = "taccuino";
-    runtimeInputs = [ pkgs.coreutils pkgs.diffutils pkgs.findutils pkgs.gawk pkgs.gnugrep pkgs.jq pkgs.yq ];
+    runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.gawk pkgs.gnugrep pkgs.jq pkgs.yq ];
     text = builtins.readFile ./taccuino.sh;
   };
 
@@ -35,10 +35,13 @@ let
 
   # A flake and a derivation are sets too, and have no `fields' to say.
   said = skill: if lib.isAttrs skill && !(skill ? outPath) then { fields = [ ]; } // skill else { src = skill; fields = [ ]; };
+  unsaid = lib.filter (name: !lib.isList (said from.${name}).fields) (lib.attrNames from);
 
   external =
     assert lib.assertMsg (wrong == [ ])
       "taccuino: ${toString wrong}: a skill is named with small letters, numbers and single hyphens, 64 at most";
+    assert lib.assertMsg (unsaid == [ ])
+      "taccuino: ${toString unsaid}: fields is a list, of the fields you let it have";
     pkgs.runCommand "external-skills" { nativeBuildInputs = [ taccuino ]; } ''
       mkdir -p $out
       ${lib.concatStrings (lib.mapAttrsToList (name: skill: ''

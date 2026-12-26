@@ -46,6 +46,13 @@
           assert lib.all (name: fails (taccuino.lib.compose pkgs { root = ./cantiere; from.${name} = ./fonte/saluto; }).external.drvPath)
             [ "Upper" "two--hyphens" "-first" "last-" "a/b" ".." (lib.concatStrings (lib.genList (_: "a") 65)) ];
           pkgs.writeText "names" "";
+
+        # Nor is there a way to let a skill have every field, without naming them.
+        fields =
+          let taken = fields: (taccuino.lib.compose pkgs { root = ./cantiere; from.saluto = { src = ./fonte/saluto; inherit fields; }; }).external.drvPath; in
+          assert !fails (taken [ "allowed-tools" ]);
+          assert lib.all (fields: fails (taken fields)) [ null "allowed-tools" true ];
+          pkgs.writeText "fields" "";
       });
     };
 }

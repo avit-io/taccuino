@@ -44,9 +44,10 @@ checks.${system}.skills = skills.check;
 | vuoi la versione nuova              | `nix flake update sinopia`, poi `nix run .#skills`          |
 | sempre, alla fine                   | leggi il diff, `git add`, commit                            |
 
-`nix run .#skills` copia quelle degli altri accanto alle tue, scrive i loro nomi in
-`.agents/external-skills`, e mette in `.claude/skills` un link a ognuna, perché Claude Code guarda lì.
-`nix flake check` è rosso se una copia non è quella di `flake.lock`, o se una tua è fatta male.
+`nix run .#skills` copia quelle degli altri accanto alle tue, scrive in `.agents/external-skills` i
+loro nomi, ognuno col sigillo della copia, e mette in `.claude/skills` un link a ognuna, perché
+Claude Code guarda lì. `nix flake check` è rosso se una copia non è quella di `flake.lock`, se è
+stata ritoccata qui, o se una tua è fatta male.
 
 Il disegno, con le leggi, le scelte e i limiti, è in [docs/design.org](docs/design.org).
 

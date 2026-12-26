@@ -22,6 +22,7 @@ fa già con =flake.lock=, o con un file generato e committato.
 | *fonte*    | il repository che ha una skill, e la offre                         |            |
 | *cantiere* | il repository dove un agente lavora: ha skill proprie, e ne prende | =root=     |
 | *campo*    | una voce della testata di =SKILL.md=                               | =field=    |
+| *sigillo*  | una riga che dice tutto ciò che git tiene di una copia             | =seal=     |
 
 /Fonte/ e /cantiere/ sono ruoli, non tipi: Sinopia è un cantiere, ed è la
 fonte di =law-first=.
@@ -70,6 +71,8 @@ compose  : pkgs × { root, from : nome → Skill, links } → { program, check, 
 taccuino take  : nome × percorso × campi × cartella → effetto    ; guarda, poi copia
 taccuino write : external × links → effetto                      ; nel repository in cui sei
 taccuino check : root × external × links → List differenza       ; vuota, o rosso
+
+seal           : cartella → sigillo                              ; i file, quali si eseguono, i link
 #+end_example
 
 Sul disco:
@@ -77,7 +80,7 @@ Sul disco:
 | Che cosa                  | Di chi è                                                      |
 |---------------------------+---------------------------------------------------------------|
 | =.agents/skills/NOME=     | tua, se il nome non è in =external-skills=; se no è una copia |
-| =.agents/external-skills= | di Taccuino: i nomi delle esterne                             |
+| =.agents/external-skills= | di Taccuino: i nomi delle esterne, e il sigillo di ogni copia |
 | =.claude/skills/NOME=     | di Taccuino: un link a ogni skill                             |
 
 * Le leggi
@@ -88,14 +91,19 @@ In =test/laws.sh=, ognuna col suo nome; =names= è in =test/flake.nix=.
 |----------------------------------+-----------------------------------------------------------------------------------|
 | =written-is-checked=             | ciò che =write= scrive, =check= lo accetta                                        |
 | =writing-again-changes-nothing=  | scrivere due volte è come una                                                     |
-| =own-is-never-touched=           | una skill propria non cambia, qualunque cosa si prenda o si tolga                 |
+| =own-is-never-touched=           | una skill propria non cambia, qualunque cosa si prenda o si tolga, o dica la lista |
 | =not-taken-goes-away=            | ciò che non si prende più se ne va, col suo link                                  |
 | =same-name-is-refused=           | due skill con lo stesso nome sono un errore, e niente è scritto                   |
-| =every-change-is-seen=           | un file, un permesso di esecuzione, un link o un nome diverso: =check= è rosso    |
-| =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo dici tu |
+| =every-change-is-seen=           | un file, un permesso di esecuzione, un link, un nome o un sigillo diverso: =check= è rosso |
+| =changed-copy-is-not-written-over= | una copia ritoccata qui non si riscrive né si toglie; senza la cartella, sì     |
+| =red-says-why=                   | «il lock dice un'altra» e «è cambiata qui» sono due rossi, e il secondo nomina i file |
+| =list-of-before-gets-its-seals=  | una lista di soli nomi, di prima: le copie si prendono in carico, se sono quelle  |
+| =what-git-does-not-keep-does-not-count= | una cartella vuota non è una differenza                                    |
+| =own-is-named-as-a-skill=        | anche una skill propria ha un nome da skill, o =check= è rosso                    |
+| =external-gives-itself-no-leave= | un campo che non descrive soltanto (=allowed-tools=, =hooks=) entra se lo nomini tu: non c'è «tutti» |
 | =what-is-no-skill-is-not-taken=  | senza =SKILL.md=, testata, nome o descrizione, o con dei link: non si prende      |
 | =too-long-is-said-and-taken=     | la descrizione troppo lunga di un altro si dice, e si prende; la tua è un errore  |
-| =names=                          | il nome in =from= è quello di una skill, prima di costruire qualcosa              |
+| =names=, =fields=                | il nome in =from= è quello di una skill, e =fields= una lista: prima di costruire |
 
 * Le scelte
 
@@ -142,6 +150,29 @@ scelta del cantiere, scritta nel suo flake:
 from.pdf = { src = "${altri}/skills/pdf"; fields = [ "allowed-tools" ]; };
 #+end_src
 
+** Il sigillo sta nella lista
+
+Accanto a ogni nome, =external-skills= ha il sigillo della copia che è stata
+scritta: lo SHA-256 di ciò che git ne tiene, cioè i file con ciò che
+contengono, quali si eseguono, i link. Le cartelle no: una vuota git non la
+tiene, e chi clona non l'avrebbe.
+
+Senza, il controllo sapeva solo «non è quella del lock», e scrivere
+toglieva qualunque cartella la lista nominasse. Col sigillo si sanno tre
+cose:
+
+- *di chi è una cartella*: =write= toglie o riscrive solo la copia che ha
+  scritto. Una riga sbagliata nella lista non porta via una skill tua, e un
+  ritocco non committato non si perde;
+- *perché è rosso*: se la copia ha ancora il suo sigillo, è il lock che è
+  andato avanti; se no, è cambiata qui, e si dice in quali file;
+- *se è stata ritoccata*, anche senza Nix: è una riga di =find= e
+  =sha256sum=, quella di =kept= in =lib/taccuino.sh=.
+
+Costa che «uguale» ha una definizione sola, quella del sigillo, e che una
+copia ritoccata non si rimette a posto da sola: si toglie la cartella, o si
+rimette com'era con git.
+
 ** Perché non uno strumento che c'è
 
 - [[https://github.com/papercomputeco/flake-skills][flake-skills]]: scrive entrando nella shell, e di serie git non vede ciò che
@@ -159,6 +190,8 @@ guardare di nuovo.
 - *Che cosa dice una skill lo giudichi tu.* Taccuino guarda la testata, non
   il testo né gli script. Il diff è la difesa.
 - *Il flake vede ciò che git vede*: dopo =nix run .#skills= serve =git add=.
+  Un file che il =.gitignore= del cantiere esclude non entra, e il controllo
+  è rosso col suo nome: serve =git add -f=.
 - *Le skill personali*, in =~/.agents/skills=, non sono di nessun cantiere.
 - *Dopo =nix flake update= il controllo è rosso* finché non si lancia
   =nix run .#skills=. È voluto.
