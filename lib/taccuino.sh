@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Alvise Vitturi
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
 # The skills of a repository, on the disk. What to take is decided in flake.nix; here it is
 # looked at, written, and compared.
 #

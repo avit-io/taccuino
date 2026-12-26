@@ -57,3 +57,10 @@ nix flake check ./test
 ```
 
 Le leggi da sole, senza costruire niente: `bash test/laws.sh PROGRAMMA`.
+
+## Licenza
+
+Taccuino è software libero: lo puoi ridistribuire e modificare secondo la GNU Lesser General Public
+License, versione 3 o, a tua scelta, una successiva. È distribuito senza alcuna garanzia. Il testo è
+in [COPYING.LESSER](COPYING.LESSER), e in [COPYING](COPYING) c'è quello della GNU General Public
+License, a cui la prima si aggiunge.

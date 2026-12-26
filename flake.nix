@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Alvise Vitturi
+# SPDX-License-Identifier: LGPL-3.0-or-later
 {
   description = "Taccuino: the skills of a repository, its own and those it takes from others, by flake";
 

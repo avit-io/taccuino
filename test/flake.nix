@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Alvise Vitturi
+# SPDX-License-Identifier: LGPL-3.0-or-later
 {
   description = "The laws of Taccuino and its site, with the nixpkgs they need";
 
