@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Alvise Vitturi
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
 # The laws of docs/design.org, each a function of its name, on repositories made here.
 #   bash test/laws.sh TACCUINO [LAW]     TACCUINO: the program, or a script that runs it
 #

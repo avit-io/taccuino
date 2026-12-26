@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Alvise Vitturi
+# SPDX-License-Identifier: LGPL-3.0-or-later
+#
 # The skills of a repository: its own, in .agents/skills, and those it takes from others.
 #
 #   skills = taccuino.lib.compose pkgs {
